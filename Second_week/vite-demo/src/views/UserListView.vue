@@ -77,7 +77,9 @@
 <script setup lang="ts">
 import { ref, computed, watch,reactive } from 'vue'
 import { mockUsers as seed, type User } from '@/practice/mockUsers'//seed别名?
-import { type FormInstance,type FormRules } from 'element-plus'
+import type{ FormInstance,FormRules } from 'element-plus'
+//ElMessageBox不是错误的吗?在el-Puls中
+
 
 const users = ref<User[]>([...seed])
 const keyword = ref('')
@@ -129,6 +131,8 @@ const rules:FormRules<Omit<User,'id'>> = {
   ],
 }  
 
+const blankForm: Omit<User,'id'> = { name: '', role: '访客', email: '', status: '在职'}
+
 // ④ 筛选条件或每页条数变了，都回到第 1 页
 watch([keyword, size], () => {
   page.value = 1
@@ -141,7 +145,7 @@ function onReset() {
 
 function openCreate(){
   editingId.value = null
-  Object.assign(form,{name:'',role:'访客',email:'',status:'在职'})
+  Object.assign(form,blankForm)
   dialogVisible.value = true
   formRef.value?.clearValidate()
 }
@@ -196,6 +200,10 @@ async function onDelete(row: User) {
  users.value = users.value.filter((u)=>u.id !== row.id)
  ElMessage.success('已删除')
 }
+
+
+
+
 
 
 </script>

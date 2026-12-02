@@ -35,6 +35,10 @@
 <script setup lang="ts">
 import {reactive, ref} from 'vue'
 import type { FormInstance, FormRules } from 'element-plus'   // type 保留，它是纯类型
+import { useRoute, useRouter } from 'vue-router'
+import {setToken,setUser} from '@/utils/auth'
+
+
 interface LoginForm{
     username:string
     password:string
@@ -54,23 +58,9 @@ const rules: FormRules<LoginForm> = {
 }
 
 const loading = ref(false)
-
-async function onSubmit(){
-    if(!formRef.value) return
-
-    try{
-        await formRef.value.validate()
-    }
-    catch{return}
-
-    loading.value = true
-    try{
-        await new Promise((r)=> setTimeout(r,800))
-        ElMessage.success(`登录成功:${form.username}`)
-    } finally{
-        loading.value = false
-    }
-}
+const router = useRouter()
+const route = useRoute()
+const redirect = (route.query.redirect as string) || '/dashboard'
 
 
 function onReset(){
@@ -78,6 +68,30 @@ function onReset(){
 }
 
 //placeholder它是在输入框为空时，显示在输入框里面的一段浅灰色提示文字。
+
+
+
+
+async function onSubmit(){
+  if(!formRef.value) return
+  try{
+    await formRef.value.validate()
+  } catch{
+    return
+  }
+
+  loading.value = true
+  try{
+    await new Promise((r) => setTimeout(r,800))
+    setToken('mock-token-' + Date.now())
+    setUser(form.username)
+    ElMessage.success('登录成功')
+    router.push(redirect)
+
+  }finally{
+    loading.value = false
+  }
+}
 
 </script>
 
@@ -98,5 +112,7 @@ function onReset(){
         margin-bottom: 20px;
 
     }
+
+  
 
 </style>

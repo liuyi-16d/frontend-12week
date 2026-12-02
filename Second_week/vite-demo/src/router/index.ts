@@ -1,4 +1,5 @@
 import { createWebHistory, createRouter} from 'vue-router'
+import { getToken } from '@/utils/auth'
 
 const routes = [
     {path: '/login', name: 'login', component: () => import('@/views/LoginView.vue')},
@@ -24,6 +25,17 @@ const router = createRouter({
     history:createWebHistory(),
     routes,
     
+})
+
+router.beforeEach((to)=>{
+    const hasToken = !!getToken()
+    if(to.path === '/login'){
+        return hasToken? '/dashboard':true 
+    }
+    if(!hasToken){
+        return {path:'/login',query:{redirect:to.fullPath}}
+    }
+    return true
 })
 
 export default router
